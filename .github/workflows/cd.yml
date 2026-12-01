@@ -1,0 +1,100 @@
+name: Mobulous Tech CD
+
+on:
+  workflow_run:
+    workflows: ["Mobulous Tech CI"]
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Hostinger VPS
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" > ~/.ssh/known_hosts
+
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -F \
+            "SHA256:zEzwSNE+4ZELOar8VWTWjzvtsb/RdxFKY/zNcXz5kJ8"
+
+      - name: Deploy application
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -e
+
+          ssh \
+            -i ~/.ssh/deploy_key \
+            -p "$VPS_PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "DEPLOY_SHA='$DEPLOY_SHA' bash -s" <<'REMOTE'
+
+          set -Eeuo pipefail
+
+          cd /var/www/Mobulous_Tech
+
+          echo "Fetching GitHub code..."
+          git fetch origin main
+
+          REMOTE_SHA=$(git rev-parse origin/main)
+
+          if [ "$REMOTE_SHA" != "$DEPLOY_SHA" ]; then
+            echo "Deployment stopped: main has moved since CI completed."
+            exit 1
+          fi
+
+          git checkout main
+          git pull --ff-only origin main
+
+          if [ "$(git rev-parse HEAD)" != "$DEPLOY_SHA" ]; then
+            echo "Deployment stopped: commit does not match successful CI."
+            exit 1
+          fi
+
+          echo "Installing dependencies..."
+          npm ci
+
+          echo "Running application tests..."
+          npm test
+
+          echo "Starting or restarting PM2 deployment process..."
+          pm2 startOrRestart ecosystem.config.cjs \
+            --only Mobulous_Tech_Deploy \
+            --update-env
+
+          pm2 save
+
+          echo "Checking PM2 process..."
+          pm2 status
+
+          echo "Checking port 4501..."
+          ss -ltnp | grep ':4501'
+
+          echo "Deployment completed successfully."
+
+          REMOTE
