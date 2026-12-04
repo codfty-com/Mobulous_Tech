@@ -1,3 +1,4 @@
+
 name: Mobulous Tech CD
 
 on:
@@ -14,6 +15,7 @@ permissions:
 jobs:
   deploy:
     name: Deploy to Hostinger VPS
+
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main'
@@ -98,14 +100,55 @@ jobs:
             --only Mobulous_Tech_Deploy \
             --update-env
 
+          echo "Saving PM2 process list..."
           pm2 save
 
           echo "Checking PM2 process..."
           pm2 status
 
-          echo "Checking port 4501..."
-          ss -ltnp | grep ':4501'
+          echo "Checking application HTTP health on port 4501..."
 
-          echo "Deployment completed successfully."
+          HEALTH_URL="http://127.0.0.1:4501/"
+          HEALTH_FILE="/tmp/mobulous-health.txt"
+          HEALTH_OK=false
+
+          for attempt in $(seq 1 30); do
+
+            if curl \
+              --fail \
+              --silent \
+              --show-error \
+              --max-time 5 \
+              --output "$HEALTH_FILE" \
+              "$HEALTH_URL"; then
+
+              echo "HTTP health check passed!"
+              echo "Application response:"
+              cat "$HEALTH_FILE"
+
+              HEALTH_OK=true
+              break
+            fi
+
+            echo "Application not ready yet. Attempt $attempt/30"
+            sleep 2
+          done
+
+          if [ "$HEALTH_OK" != "true" ]; then
+            echo "HTTP health check failed."
+
+            echo "PM2 status:"
+            pm2 status
+
+            echo "Recent application logs:"
+            pm2 logs Mobulous_Tech_Deploy --lines 100 --nostream || true
+
+            exit 1
+          fi
+
+          echo "Final PM2 status:"
+          pm2 status
+
+          echo "Deployment completed successfully!"
 
           REMOTE
