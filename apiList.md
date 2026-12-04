@@ -329,6 +329,64 @@ Access tokens are sent as `Authorization: Bearer <accessToken>`. The refresh and
 - Example local URL: `http://localhost:4500/api/stocks?query=hdfc%20bank&region=IN&limit=10&lang=en-IN`
 - Example deployed URL: `https://mobulous-tech.vercel.app/api/stocks?query=reliance&region=IN&limit=10&lang=en-IN`
 
+## 15B. Search Indian ETFs
+
+- Method: `GET`
+- Local URL: `http://localhost:4500/api/etfs`
+- Deployed URL: `https://mobulous-tech.vercel.app/api/etfs`
+- Authentication: Not required.
+- Purpose: Searches Indian exchange-traded funds listed on NSE (`.NS`) or BSE (`.BO`) through Yahoo Finance. Stock, mutual-fund, index, crypto, and overseas results are excluded.
+
+| Parameter | Required | Default | Example |
+|---|---:|---|---|
+| `query` or `search` | Yes | none | `gold bees` |
+| `limit` or `count` | No | `10`, max `25` | `10` |
+| `forceRefresh` | No | `false` | `true` |
+
+- Example: `http://localhost:4500/api/etfs?query=gold%20bees&limit=10`
+- Each result has `symbol`, `name`, `exchange`, `currency`, price and daily market fields, plus `instrumentType: "ETF"` and `isIndianEtf: true`.
+
+## 15C. Get an Indian ETF Quote
+
+- Method: `GET`
+- Local URL: `http://localhost:4500/api/etfs/quote/:symbol`
+- Deployed URL: `https://mobulous-tech.vercel.app/api/etfs/quote/:symbol`
+- Authentication: Not required.
+- Purpose: Gets the latest Yahoo Finance quote for one validated Indian ETF. The symbol must end in `.NS` or `.BO` and must resolve to an ETF.
+- Example: `http://localhost:4500/api/etfs/quote/GOLDBEES.NS`
+
+## 15D. Manage ETF Holdings
+
+All routes below require `Authorization: Bearer <accessToken>`.
+
+| Method | Local URL | Payload / query | Purpose |
+|---|---|---|---|
+| `POST` | `http://localhost:4500/api/etfs` | `symbol`, `quantity`, `price` required; optional `transactionType`, `transactionDate`, `name`, `notes`, `tags` | Buy or sell ETF units. Yahoo validates the ETF and fills live market data. |
+| `GET` | `http://localhost:4500/api/etfs` | Optional `symbol`, `search`, `page`, `limit` | List the current user's ETF records. |
+| `GET` | `http://localhost:4500/api/etfs/summary` | None | Portfolio totals and profit/loss. |
+| `GET` | `http://localhost:4500/api/etfs/holdings` | None | Open ETF positions only. |
+| `GET` | `http://localhost:4500/api/etfs/net-worth` | None | ETF net-worth summary. |
+| `GET` | `http://localhost:4500/api/etfs/:id` | None | One ETF holding by MongoDB ID. |
+| `PATCH` / `PUT` | `http://localhost:4500/api/etfs/:id` | Any of `notes`, `tags`, `currentPrice` | Update ETF holding metadata or stored price. |
+| `PATCH` | `http://localhost:4500/api/etfs/:id/refresh-price` | None | Refresh one holding's price from Yahoo Finance. |
+| `DELETE` | `http://localhost:4500/api/etfs/:id` | None | Delete one ETF holding and its transaction history. |
+
+Buy example:
+
+```json
+{
+  "symbol": "GOLDBEES.NS",
+  "quantity": 10,
+  "price": 72.5,
+  "transactionType": "buy",
+  "transactionDate": "2026-12-02",
+  "notes": "Long-term allocation",
+  "tags": ["gold", "core"]
+}
+```
+
+Use the same payload with `"transactionType": "sell"` to record a sale. A sale exceeding the available units returns `409`.
+
 ## 15. Get Indices
 
 - Method: `GET`

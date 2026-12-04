@@ -11,6 +11,7 @@ import expenseRoutes from "./expenseRoutes.js";
 import portfolioRoutes from "./portfolioRoutes.js";
 import adminRoutes from "./admin/adminRoutes.js";
 import indianStockMarketRoutes from "./indianStockMarketRoutes.js";
+import etfRoutes from "./etfRoutes.js";
 
 // Share the production route composition with HTTP integration tests so that
 // authentication middleware cannot silently intercept another router's URLs.
@@ -19,6 +20,7 @@ apiRouter.use(userRoutes);
 apiRouter.use(resetPassRoutes);
 apiRouter.use(indicesRoutes);
 apiRouter.use(indianStockMarketRoutes);
+apiRouter.use(etfRoutes);
 apiRouter.use(newsRoutes);
 apiRouter.use(mutualFundDataRoutes);
 apiRouter.use(authRoutes);
