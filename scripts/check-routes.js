@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import assetsRoutes from "../src/routes/assetsRoutes.js";
 import authRoutes from "../src/routes/authRoutes.js";
 import expenseRoutes from "../src/routes/expenseRoutes.js";
+import creditCardRoutes from "../src/routes/creditCardRoutes.js";
 import indicesRoutes from "../src/routes/indicesRoutes.js";
 import indianStockMarketRoutes from "../src/routes/indianStockMarketRoutes.js";
 import etfRoutes from "../src/routes/etfRoutes.js";
@@ -29,6 +30,7 @@ const cases = [
   [assetsRoutes, ["GET /assets", "GET /assets/net-worth", "GET /assets/:id"]],
   [authRoutes, ["POST /auth/refresh-token", "POST /auth/revoke-token", "POST /auth/logout", "POST /auth/logout-all", "GET /auth/me", "POST /auth/change-password"]],
   [expenseRoutes, ["GET /expenses/categories", "POST /expenses", "GET /expenses", "GET /expenses/summary", "GET /expenses/:id", "PATCH /expenses/:id", "PUT /expenses/:id", "DELETE /expenses/:id"]],
+  [creditCardRoutes, ["POST /credit-cards", "GET /credit-cards", "GET /credit-cards/:id", "PATCH /credit-cards/:id", "PUT /credit-cards/:id", "DELETE /credit-cards/:id"]],
   [indicesRoutes, ["GET /indices"]],
   [indianStockMarketRoutes, ["GET /indian-market/top-99-stocks/:period", "GET /indian-market/top-gainers", "GET /indian-market/top-gainers/:symbol", "GET /indian-market/top-losers", "GET /indian-market/top-losers/:symbol"]],
   [etfRoutes, ["GET /etfs", "GET /etfs/quote/:symbol", "POST /etfs", "GET /etfs", "GET /etfs/summary", "GET /etfs/holdings", "GET /etfs/net-worth", "PATCH /etfs/:id/refresh-price", "GET /etfs/:id", "PUT /etfs/:id", "PATCH /etfs/:id", "DELETE /etfs/:id"]],

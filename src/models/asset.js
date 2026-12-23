@@ -17,7 +17,10 @@ const assetSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       maxlength: [50, "Asset key cannot exceed 50 characters"],
-      match: [/^[a-z0-9_]+$/, "Asset key can only contain lowercase letters, numbers, and underscores"],
+      match: [
+        /^[a-z0-9_]+$/,
+        "Asset key can only contain lowercase letters, numbers, and underscores",
+      ],
     },
     name: {
       type: String,

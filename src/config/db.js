@@ -10,7 +10,7 @@ const connectDB = async () => {
     }
 
     if (cached.conn) {
-      return cached.conn;
+      return cached.conn; 
     }
 
     if (!cached.promise) {

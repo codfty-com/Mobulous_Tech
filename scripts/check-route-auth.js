@@ -6,6 +6,7 @@ import assetsRoutes from "../src/routes/assetsRoutes.js";
 import authRoutes from "../src/routes/authRoutes.js";
 import docsRoutes from "../src/routes/docsRoutes.js";
 import expenseRoutes from "../src/routes/expenseRoutes.js";
+import creditCardRoutes from "../src/routes/creditCardRoutes.js";
 import mutualFundDataRoutes from "../src/routes/mutualFundDataRoutes.js";
 import mutualFundHoldingRoutes from "../src/routes/mutualFundHoldingRoutes.js";
 import portfolioRoutes from "../src/routes/portfolioRoutes.js";
@@ -46,6 +47,7 @@ try {
     [authRoutes, "POST", "/auth/revoke-token"],
     [docsRoutes, "GET", "/api-list"],
     [expenseRoutes, "GET", "/expenses/categories"],
+    [creditCardRoutes, "GET", "/credit-cards"],
     [mutualFundDataRoutes, "GET", "/mutual-fund-data"],
     [mutualFundHoldingRoutes, "GET", "/mutual-funds"],
     [mutualFundHoldingRoutes, "GET", "/mutual-fund-holdings"],

@@ -8,6 +8,7 @@ import authRoutes from "./authRoutes.js";
 import stockRoutes from "./stockRoutes.js";
 import mutualFundHoldingRoutes from "./mutualFundHoldingRoutes.js";
 import expenseRoutes from "./expenseRoutes.js";
+import creditCardRoutes from "./creditCardRoutes.js";
 import portfolioRoutes from "./portfolioRoutes.js";
 import adminRoutes from "./admin/adminRoutes.js";
 import indianStockMarketRoutes from "./indianStockMarketRoutes.js";
@@ -27,6 +28,7 @@ apiRouter.use(authRoutes);
 apiRouter.use(stockRoutes);
 apiRouter.use(mutualFundHoldingRoutes);
 apiRouter.use(expenseRoutes);
+apiRouter.use(creditCardRoutes);
 apiRouter.use(portfolioRoutes);
 apiRouter.use("/admin", adminRoutes);
 

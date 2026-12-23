@@ -845,6 +845,34 @@ Add-expense payload (`amount` and `category` required):
 
 ---
 
+## 68. Credit Card APIs
+
+All credit-card endpoints require `Authorization: Bearer <accessToken>`. Cards belong only to the authenticated JWT user: no `userId` is accepted in the request body, and another user's card cannot be read, updated, or deleted.
+
+| Action | Method | Production URL | Payload / query |
+|---|---|---|---|
+| Add card | `POST` | `https://mobulous-tech.vercel.app/api/credit-cards` | Card JSON shown below |
+| List cards | `GET` | `https://mobulous-tech.vercel.app/api/credit-cards` | Optional `page`, `limit`, `sortOrder` |
+| Get one | `GET` | `https://mobulous-tech.vercel.app/api/credit-cards/:id` | No payload |
+| Edit card | `PATCH` or `PUT` | `https://mobulous-tech.vercel.app/api/credit-cards/:id` | Any non-empty subset of card fields |
+| Remove card | `DELETE` | `https://mobulous-tech.vercel.app/api/credit-cards/:id` | No payload |
+
+Add-card payload (all fields are required):
+
+```json
+{
+  "bankName": "HDFC Bank",
+  "lastFourDigits": "1234",
+  "creditLimit": 150000,
+  "outstandingAmount": 24500.75,
+  "paymentDueDate": "2026-12-20"
+}
+```
+
+`lastFourDigits` must be exactly four numeric digits. Monetary values must be non-negative, and `outstandingAmount` cannot exceed `creditLimit`. `paymentDueDate` accepts an ISO date or datetime. List results are ordered by due date ascending by default; `sortOrder=desc` reverses that order. `limit` defaults to `50` and is capped at `100`.
+
+---
+
 ## Complete route index
 
 This index is the authoritative list of primary `/api` routes implemented in `src/app.js`. `Body: none` means do not send a JSON payload; use the documented path or query parameters instead.
@@ -908,3 +936,6 @@ This index is the authoritative list of primary `/api` routes implemented in `sr
 | `GET` | `/api/expenses/summary` | User | None |
 | `GET`, `DELETE` | `/api/expenses/:id` | User | None |
 | `PATCH`, `PUT` | `/api/expenses/:id` | User | Partial expense object |
+| `POST`, `GET` | `/api/credit-cards` | User | Add body for `POST`; pagination query for `GET` |
+| `GET`, `DELETE` | `/api/credit-cards/:id` | User | None |
+| `PATCH`, `PUT` | `/api/credit-cards/:id` | User | Partial credit-card object |
